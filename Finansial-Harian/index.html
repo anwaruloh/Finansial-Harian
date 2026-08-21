@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Catatan Keuangan & Mood Harian</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Supabase JS CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen pb-10">
+
+  <!-- NAVBAR -->
+    <nav class="bg-slate-900 border-b border-slate-800 sticky top-0 z-50">
+      <div class="max-w-xl mx-auto px-4 flex justify-center space-x-4 py-3">
+        <a href="index.html" class="px-4 py-2 rounded-lg text-sm font-medium bg-blue-600 text-white">🏠 Beranda</a>
+        <a href="savings.html" class="px-4 py-2 rounded-lg text-sm font-medium text-slate-400 hover:text-slate-200">🎯 Tabungan Target</a>
+      </div>
+    </nav>
+
+  <div class="max-w-md mx-auto p-4 space-y-6">
+    <!-- Header -->
+    <header class="text-center my-4">
+      <h1 class="text-2xl font-bold text-sky-400">Finance & Mood Tracker</h1>
+      <p class="text-xs text-slate-400">Pantau pengeluaran & kondisi emosi belanjaan </p>
+    </header>
+
+    <!-- Card Ringkasan Finansial -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+  <!-- Total Saldo (Semua Uang Kamu) -->
+  <div class="bg-slate-800 p-4 rounded-xl border border-slate-700/50">
+    <p class="text-xs text-slate-400 mb-1">Total Tabungan</p>
+    <p id="total-balance" class="text-2xl font-bold text-emerald-400">Rp 0</p>
+  </div>
+
+  <!-- Pemasukan Murni (Buruh Kerja) -->
+  <div class="bg-slate-800 p-4 rounded-xl border border-slate-700/50">
+    <p class="text-xs text-slate-400 mb-1">Pemasukan  </p>
+    <p id="total-income" class="text-xl font-bold text-blue-400">Rp 0</p>
+  </div>
+
+  <!-- Total Pengeluaran -->
+  <div class="bg-slate-800 p-4 rounded-xl border border-slate-700/50">
+    <p class="text-xs text-slate-400 mb-1">Pengeluaran</p>
+    <p id="total-expense" class="text-xl font-bold text-rose-400">Rp 0</p>
+  </div>
+</div>
+
+    <!-- Form Input Cepat -->
+    <div class="bg-slate-800 rounded-xl p-5 shadow-lg border border-slate-700">
+      <h3 class="text-lg font-semibold mb-4 text-sky-400">Catat Transaksi</h3>
+<!-- Form Transaksi -->
+<form id="transaction-form" class="space-y-4">
+  <!-- Pilihan Tipe -->
+  <div class="grid grid-cols-3 gap-2">
+    <label class="cursor-pointer">
+      <input type="radio" name="type" value="allowance" class="peer hidden" checked>
+      <div class="text-center py-2 text-xs rounded-lg bg-slate-900 peer-checked:bg-amber-600 text-slate-300 font-medium transition">Bekal Sekolah</div>
+    </label>
+    <label class="cursor-pointer">
+      <input type="radio" name="type" value="income" class="peer hidden">
+      <div class="text-center py-2 text-xs rounded-lg bg-slate-900 peer-checked:bg-emerald-600 text-slate-300 font-medium transition">Buruh Kerja</div>
+    </label>
+    <label class="cursor-pointer">
+      <input type="radio" name="type" value="expense" class="peer hidden">
+      <div class="text-center py-2 text-xs rounded-lg bg-slate-900 peer-checked:bg-rose-600 text-slate-300 font-medium transition">Pengeluaran</div>
+    </label>
+  </div>
+
+  <!-- Nominal (Selalu Muncul) -->
+  <div>
+    <label class="block text-xs text-slate-400 mb-1">Nominal (Rp)</label>
+    <input type="number" id="amount" placeholder="Contoh: 20000" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-sm text-slate-100" required>
+  </div>
+
+  <!-- Kategori (Diisi Otomatis/Sesuai Pilihan) -->
+  <div id="category-wrapper" class="hidden">
+    <label class="block text-xs text-slate-400 mb-1">Kategori</label>
+    <input type="text" id="category" placeholder="Makan, Transport, Gaji..." class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-sm text-slate-100">
+  </div>
+
+  <!-- Kondisi Emosi (Khusus Pengeluaran) -->
+  <div id="mood-wrapper" class="hidden">
+    <label class="block text-xs text-slate-400 mb-1">Kondisi Emosi (Khusus Pengeluaran)</label>
+    <select id="mood" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-sm text-slate-100">
+      <option value="pokok">Kebutuhan Pokok</option>
+      <option value="impulsif">Impulsif / Boros Ga Jelas</option>
+      <option value="healing">Self Reward / Healing</option>
+      <option value="pelit">Hemat / Pelit Banget</option>
+    </select>
+  </div>
+
+  <!-- Catatan (Selalu Muncul) -->
+  <div>
+    <label class="block text-xs text-slate-400 mb-1">Catatan Singkat</label>
+    <input type="text" id="note" placeholder="Keterangan tambahan..." class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-sm text-slate-100">
+  </div>
+
+  <button type="submit" id="submit-btn" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-medium py-2.5 rounded-lg text-sm transition">Simpan Transaksi</button>
+</form>
+    </div>
+
+    <!-- Riwayat Transaksi -->
+    <div class="bg-slate-800 rounded-xl p-5 shadow-lg border border-slate-700">
+      <h3 class="text-lg font-semibold mb-3 text-sky-400">Riwayat Terakhir</h3>
+      <div id="transaction-list" class="space-y-3">
+        <p class="text-xs text-slate-500 text-center">Memuat data...</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
